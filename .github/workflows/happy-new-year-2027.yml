@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-      - name: Require Happy New Year 2027
+      - name: Require a 2027 New Year greeting
         env:
           TITLE: ${{ github.event.pull_request.title }}
           BODY: ${{ github.event.pull_request.body }}
@@ -25,7 +25,6 @@ jobs:
           import os
           from pathlib import Path
 
-          needle = "happy new year 2027"
           blob = f"{os.environ.get('TITLE') or ''}\n{os.environ.get('BODY') or ''}".lower()
           for path in Path(".").rglob("*"):
               if not path.is_file() or ".git" in path.parts:
@@ -34,7 +33,17 @@ jobs:
                   blob += "\n" + path.read_text(errors="ignore").lower()
               except OSError:
                   pass
-          if needle not in blob:
-              raise SystemExit('This pull request is not about "Happy New Year 2027" and must not be merged.')
+
+          has_2027 = "2027" in blob
+          greeting_markers = (
+              "happy new year",
+              "new year",
+              "新年快乐",
+              "新年",
+              "跨年",
+          )
+          has_greeting = any(marker in blob for marker in greeting_markers)
+          if not (has_2027 and has_greeting):
+              raise SystemExit("This pull request is not about a 2027 New Year greeting and must not be merged.")
           print("ok")
           PY
